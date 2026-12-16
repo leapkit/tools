@@ -2,12 +2,13 @@ package database
 
 import (
 	"cmp"
+	"flag"
 	"fmt"
 	"os"
 
-	flag "github.com/spf13/pflag"
 	"go.leapkit.dev/core/db"
 	"go.leapkit.dev/core/env"
+	"go.leapkit.dev/tools/internal/flagutil"
 
 	// Postgres driver
 	_ "github.com/lib/pq"
@@ -21,7 +22,9 @@ import (
 func Exec() error {
 	_ = env.Load()
 
-	flag.Parse()
+	if _, err := flagutil.Parse(flag.CommandLine, os.Args[1:]); err != nil {
+		return err
+	}
 
 	args := os.Args
 

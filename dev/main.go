@@ -2,14 +2,19 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
+	"os"
 
-	"github.com/spf13/pflag"
 	"go.leapkit.dev/tools/dev/internal/rebuilder"
+	"go.leapkit.dev/tools/internal/flagutil"
 )
 
 func main() {
-	pflag.Parse()
+	if _, err := flagutil.Parse(flag.CommandLine, os.Args[1:]); err != nil {
+		fmt.Println("[error] parsing flags:", err)
+		return
+	}
 
 	err := rebuilder.Serve(context.Background())
 	if err != nil {

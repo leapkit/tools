@@ -2,27 +2,29 @@ package importmap
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"syscall"
 
-	"github.com/spf13/pflag"
 	"go.leapkit.dev/tools/importmap/internal/bundlejs"
 	"go.leapkit.dev/tools/importmap/internal/npm"
+	"go.leapkit.dev/tools/internal/flagutil"
 )
 
 var containerFolder string
 
 func init() {
-	pflag.StringVar(&containerFolder, "importmap.folder", "./internal/system/assets", "The folder where the packaged are stored")
+	flag.StringVar(&containerFolder, "importmap.folder", "./internal/system/assets", "The folder where the packaged are stored")
 }
 
 func Process(ctx context.Context) error {
-	pflag.Parse()
-
-	args := pflag.Args()
+	args, err := flagutil.Parse(flag.CommandLine, os.Args[1:])
+	if err != nil {
+		return fmt.Errorf("error parsing flags: %w", err)
+	}
 
 	if len(args) == 0 {
 		fmt.Println("Usage: importmap [flags] <command> [arguments]")
@@ -38,7 +40,7 @@ func Process(ctx context.Context) error {
 		fmt.Println("      audit       Run a security audit")
 		fmt.Println()
 		fmt.Println("Available flags:")
-		pflag.PrintDefaults()
+		flag.PrintDefaults()
 
 		return nil
 	}

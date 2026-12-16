@@ -7,9 +7,7 @@ import (
 
 	flag "github.com/spf13/pflag"
 	"go.leapkit.dev/core/db"
-
-	// Loading .env file
-	_ "go.leapkit.dev/core/tools/envload"
+	"go.leapkit.dev/core/env"
 
 	// Postgres driver
 	_ "github.com/lib/pq"
@@ -21,6 +19,8 @@ import (
 // Exec provides operations to manage the database
 // during development. It can create, drop and run migrations.
 func Exec() error {
+	_ = env.Load()
+
 	flag.Parse()
 
 	args := os.Args

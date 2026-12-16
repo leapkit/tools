@@ -9,12 +9,22 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
+	"strings"
 	"sync"
 )
 
-// baseURL is the root endpoint for the bundleJS API.
-const baseURL = "https://deno.bundlejs.com"
+// defaultBaseURL is the root endpoint for the bundleJS API.
+const defaultBaseURL = "https://deno.bundlejs.com"
+
+func baseURL() string {
+	if override := os.Getenv("LEAPKIT_BUNDLEJS_URL"); override != "" {
+		return strings.TrimRight(override, "/")
+	}
+
+	return defaultBaseURL
+}
 
 // Client is the Bundler implementation backed by deno.bundleJS.com.
 // It resolves package versions and fetches minified ES module bundles
@@ -77,7 +87,7 @@ func (c *Client) resolveVersion(ctx context.Context, pkg string) (string, error)
 	params := make(url.Values)
 	params.Set("q", pkg)
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"?"+params.Encode(), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL()+"?"+params.Encode(), nil)
 	if err != nil {
 		return "", err
 	}
@@ -120,7 +130,7 @@ func (c *Client) fetchBundle(ctx context.Context, pkg string) ([]byte, error) {
 	params.Set("file", "true")
 	params.Set("minify", "true")
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"?"+params.Encode(), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL()+"?"+params.Encode(), nil)
 	if err != nil {
 		return nil, err
 	}

@@ -9,10 +9,20 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
+	"strings"
 )
 
-const baseURL = "https://registry.npmjs.org"
+const defaultBaseURL = "https://registry.npmjs.org"
+
+func baseURL() string {
+	if override := os.Getenv("LEAPKIT_NPM_REGISTRY_URL"); override != "" {
+		return strings.TrimRight(override, "/")
+	}
+
+	return defaultBaseURL
+}
 
 type client struct{}
 
@@ -33,7 +43,7 @@ func (c *client) Outdated(ctx context.Context, packages map[string]string) (map[
 }
 
 func (c *client) latestVersion(ctx context.Context, pkg string) (string, error) {
-	path, _ := url.JoinPath(baseURL, pkg)
+	path, _ := url.JoinPath(baseURL(), pkg)
 
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, path, nil)
 
@@ -62,7 +72,7 @@ func (c *client) latestVersion(ctx context.Context, pkg string) (string, error) 
 }
 
 func (c *client) Audit(ctx context.Context, packages map[string]string) (map[string][]map[string]string, error) {
-	path, _ := url.JoinPath(baseURL, "-/npm/v1/security/advisories/bulk")
+	path, _ := url.JoinPath(baseURL(), "-/npm/v1/security/advisories/bulk")
 
 	data := make(map[string][]string)
 	for pkg, version := range packages {

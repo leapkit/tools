@@ -26,7 +26,7 @@ func TestDBToolEndToEnd(t *testing.T) {
 	requireExit(t, result, 0)
 	requireContains(t, result.stdout, "Migration file `create_posts` generated")
 
-	generated, err := filepath.Glob(filepath.Join(dir, "internal", "migrations", "*_create_posts.sql"))
+	generated, err := filepath.Glob(filepath.Join(dir, "internal", "system", "migrations", "*_create_posts.sql"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestDBToolEndToEnd(t *testing.T) {
 		t.Fatalf("expected generated migration to mention its name, got %q", content)
 	}
 
-	migrationsDir := filepath.Join(dir, "internal", "migrations")
+	migrationsDir := filepath.Join(dir, "internal", "system", "migrations")
 	if err := os.WriteFile(filepath.Join(migrationsDir, "19990101000000_create_users.sql"), []byte("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL);"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +113,7 @@ func TestDBToolGenerateMigrationWithCustomFolder(t *testing.T) {
 
 func TestDBToolFailsOnBrokenMigration(t *testing.T) {
 	dir := t.TempDir()
-	migrationsDir := filepath.Join(dir, "internal", "migrations")
+	migrationsDir := filepath.Join(dir, "internal", "system", "migrations")
 	if err := os.MkdirAll(migrationsDir, 0o755); err != nil {
 		t.Fatal(err)
 	}

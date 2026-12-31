@@ -21,10 +21,26 @@ var (
 
 	// migrationFolder is the folder where the migrations are stored
 	migrationFolder string
+
+	defaultMigrationFolder  = filepath.Join("internal", "system", "migrations")
+	fallbackMigrationFolder = filepath.Join("internal", "migrations")
 )
 
 func init() {
-	flag.StringVar(&migrationFolder, "migration.folder", filepath.Join("internal", "migrations"), "the folder where the migrations are stored")
+	flag.StringVar(&migrationFolder, "migration.folder", "", "the folder where the migrations are stored (defaults to internal/system/migrations, falling back to internal/migrations)")
+}
+
+func resolveMigrationFolder() string {
+	if migrationFolder != "" {
+		return migrationFolder
+	}
+	if _, err := os.Stat(defaultMigrationFolder); err == nil {
+		return defaultMigrationFolder
+	}
+	if _, err := os.Stat(fallbackMigrationFolder); err == nil {
+		return fallbackMigrationFolder
+	}
+	return defaultMigrationFolder
 }
 
 // newMigration generator function
@@ -42,8 +58,9 @@ func newMigration(name string) error {
 	}
 
 	// Destination file name
-	fileName = filepath.Join(migrationFolder, fileName)
-	err = os.MkdirAll(migrationFolder, 0o700)
+	folder := resolveMigrationFolder()
+	fileName = filepath.Join(folder, fileName)
+	err = os.MkdirAll(folder, 0o700)
 	if err != nil {
 		return fmt.Errorf("error creating migrations folder: %w", err)
 	}
@@ -76,7 +93,7 @@ func runMigrations(url string) error {
 		return fmt.Errorf("error opening connection: %w", err)
 	}
 
-	err = db.RunMigrationsDir(migrationFolder, conn)
+	err = db.RunMigrationsDir(resolveMigrationFolder(), conn)
 	if err != nil {
 		return fmt.Errorf("%w", err)
 	}
